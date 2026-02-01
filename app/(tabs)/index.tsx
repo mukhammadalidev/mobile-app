@@ -1,98 +1,185 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons, FontAwesome } from '@expo/vector-icons';
+import { Card, Button } from 'react-native-paper';
+import { LinearGradient } from 'expo-linear-gradient';
+import axios from 'axios'
+// Sample data: category qo‘shildi
+const listings = [
+  {
+    id: 1,
+    category: 'Uy',
+    title: '3 xonali uy',
+    subtitle: 'Buxoro shahrida',
+    image: 'https://picsum.photos/700',
+  },
+  {
+    id: 2,
+    category: 'Kvartira',
+    title: '2 xonali kvartira',
+    subtitle: 'Buxoro shahrida',
+    image: 'https://picsum.photos/701',
+  },
+  {
+    id: 3,
+    category: 'Mashina',
+    title: 'Tesla Model 3',
+    subtitle: '2022 y., Buxoro',
+    image: 'https://picsum.photos/702',
+  },
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [data, setData] = useState([])
+  const handleLogin = () => console.log('Login clicked');
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+
+  useEffect(() => {
+    axios.get('http://localhost:8000/listings/').then(res => {
+
+      console.log(res.data);
+      setData(res.data)
+
+    }).catch(err => {
+      console.log(err);
+
+    })
+  }, [])
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: '#f2f2f2' }}>
+      {/* Header */}
+      <LinearGradient
+        colors={['#373299', '#7171f7', '#00d4ff']}
+        start={[0, 0]}
+        end={[1, 0]}
+        style={styles.headerContainer}
+      >
+        <View style={styles.headerLeft}>
+          <Ionicons name="location-sharp" size={24} color="white" />
+          <Text style={styles.headerText}>Bukhara</Text>
+        </View>
+        <TouchableOpacity style={styles.headerRight} onPress={handleLogin}>
+          <FontAwesome name="bell" size={24} color="white" />
+        </TouchableOpacity>
+      </LinearGradient>
+
+      {/* Section Title */}
+      <Text style={styles.sectionTitle}>Tavsiyalar</Text>
+
+      {/* Dynamic Cards */}
+      {data.map((item: any) => (
+        <Card key={item.id} style={styles.card}>
+
+          {/* Category badge */}
+          <View style={styles.categoryBadge}>
+            <Text style={styles.categoryText}>
+              {item.category_id?.name}
+            </Text>
+          </View>
+
+          {/* Image (agar hozircha rasm yo‘q bo‘lsa placeholder) */}
+          <Card.Cover
+            source={{
+              uri: item.images
+                ? item.images
+                : 'https://picsum.photos/700',
+            }}
+            style={styles.cardImage}
+          />
+
+          {/* Title & location */}
+          <Card.Title
+            title={item.title}
+            subtitle={item.location}
+          />
+
+          {/* Price */}
+          <Card.Content>
+            <Text style={{ fontWeight: 'bold', marginTop: 5 }}>
+              {item.price_per_day} / kun
+            </Text>
+          </Card.Content>
+
+          <Card.Actions style={styles.cardActions}>
+            <Button
+              mode="contained"
+              onPress={() => console.log(item.id)}
+              style={styles.cardButton}
+            >
+              Batafsil
+            </Button>
+          </Card.Actions>
+
+        </Card>
+      ))}
+
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  headerContainer: {
+    height: 120,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 50,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  headerText: {
+    color: 'white',
+    fontSize: 20,
+    marginLeft: 10,
+    fontWeight: 'bold',
+  },
+  headerRight: {
+    padding: 8,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 10,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginVertical: 15,
+    marginLeft: 20,
+    color: '#333',
+  },
+  card: {
+    marginHorizontal: 15,
+    marginBottom: 20,
+    borderRadius: 15,
+    overflow: 'hidden',
+    elevation: 5,
+    position: 'relative', // category badge uchun
+  },
+  cardImage: {
+    height: 180,
+  },
+  cardActions: {
+    justifyContent: 'flex-end',
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+  },
+  cardButton: {
+    borderRadius: 10,
+  },
+  categoryBadge: {
     position: 'absolute',
+    top: 10,
+    left: 10,
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    zIndex: 10,
+  },
+  categoryText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 12,
   },
 });
